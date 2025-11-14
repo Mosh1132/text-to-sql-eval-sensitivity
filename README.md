@@ -68,7 +68,7 @@ Our project aims to address these by reproducing methodology and documenting all
 
 ---
 
-## ⚙️ Models Evaluated
+##  Models Evaluated
 
 ### **Closed Models (API-based)**
 - GPT-4  
