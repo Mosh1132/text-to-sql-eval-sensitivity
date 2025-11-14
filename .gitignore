@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+.env
+*.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data (datasets should not be committed)
+data/spider/*
+data/bird/*
+
+# OS-specific
+.DS_Store
+
+# Logs and checkpoints
+*.log
+*.ckpt
+*.pt
+*.bin
+
+# Results
+results/**/*.sql
+results/**/*.json
+results/**/*.txt
+
+# Model outputs
+*.jsonl
