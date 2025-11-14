@@ -198,12 +198,12 @@ python evaluation/test_suite_sql_eval.py --pred predicted.sql --gold dev_gold.sq
 ##  Expected Deliverables
 
 ### By December 10, 2025:
-- ✔ Full reproduction of the 2024 benchmark  
-- ✔ New experiments on BIRD  
-- ✔ Comprehensive written report  
-- ✔ Slide deck and demo  
-- ✔ Public GitHub repository with code and logs  
-- ✔ All prompts, scripts, and results documented for reproducibility  
+-  Full reproduction of the 2024 benchmark  
+-  New experiments on BIRD  
+-  Comprehensive written report  
+-  Slide deck and demo  
+-  Public GitHub repository with code and logs  
+-  All prompts, scripts, and results documented for reproducibility  
 
 ---
 
