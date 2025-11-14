@@ -96,8 +96,8 @@ The project reproduces:
 - CR_P — SQL DDL Code Representation  
 
 ### **2. Few-shot (DAIL-SQL)**
-- **DAIL_S**: Combined masked-question + SQL-skeleton similarity for example selection  
-- **DAIL_O**: Compact Q–SQL pair organization (schema removed)  
+- **DAIL_S:** Combined masked-question + SQL-skeleton similarity for example selection  
+- **DAIL_O:** Compact Q–SQL pair organization (schema removed)  
 
 ### **3. Evaluation Metrics**
 - **Execution Accuracy (EX)**  
@@ -107,10 +107,118 @@ The project reproduces:
 Evaluation uses the *official* Spider Python scripts for reproducibility.
 
 Full details found in:  
-📄 `docs/paper_summary.md`  
-📄 `docs/experiment_plan.md` (coming next)
+ `docs/paper_summary.md`  
+ `docs/experiment_plan.md` (coming next)
 
 ---
 
-## 📁 Repository Structure
+##  Repository Structure
 
+```
+text-to-sql-reproducibility/
+│
+├── docs/
+│   ├── paper_summary.md
+│   ├── paper_summary_Text_to_SQL.pdf
+│   ├── experiment_plan.md
+│   ├── data_overview.md
+│   └── meeting_notes.md
+│
+├── scripts/
+│   ├── run_inference.py
+│   └── evaluation_utils.py
+│
+├── notebooks/
+│   ├── spider_zero_shot.ipynb
+│   ├── spider_few_shot.ipynb
+│   └── bird_evaluation.ipynb
+│
+├── data/
+│   ├── spider/
+│   └── bird/
+│
+├── results/
+│   ├── spider/
+│   ├── bird/
+│   └── plots/
+│
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+---
+
+##  Installation & Environment Setup
+
+Create and activate a virtual environment:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate   # (Mac/Linux)
+venv\Scripts\activate      # (Windows)
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Set your API keys (never commit them):
+
+```
+export OPENAI_API_KEY="..."
+export HF_TOKEN="..."
+```
+
+Or create a local `.env` file.
+
+---
+
+##  Running Experiments
+
+### Zero-shot Spider evaluation:
+```bash
+python scripts/run_inference.py --model gpt-4 --dataset spider --prompt OD_P
+```
+
+### Few-shot evaluation:
+```bash
+python scripts/run_inference.py --model llama-3-70b --dataset spider --few-shot 5
+```
+
+### Evaluate results with official script:
+```bash
+python evaluation/test_suite_sql_eval.py --pred predicted.sql --gold dev_gold.sql
+```
+
+---
+
+##  Expected Deliverables
+
+### By December 10, 2025:
+- ✔ Full reproduction of the 2024 benchmark  
+- ✔ New experiments on BIRD  
+- ✔ Comprehensive written report  
+- ✔ Slide deck and demo  
+- ✔ Public GitHub repository with code and logs  
+- ✔ All prompts, scripts, and results documented for reproducibility  
+
+---
+
+##  Acknowledgements
+
+This project builds upon:  
+**Chang et al. (2024). Text-to-SQL Empowered by Large Language Models: A Benchmark Evaluation. PVLDB.**
+
+We follow the Spider evaluation protocol by **Yu et al. (EMNLP)**.
+
+---
+
+##  Contact
+
+For questions, collaboration, or reproducibility help:  
+**Demilade Lawal** — demiladelawal@cmail.carleton.ca  
+**Mosope Oluwashina** — mosholuwashina@cmail.carleton.ca  
+**Nnamdi Obasi** — nnamdiobasi@cmail.carleton.ca
