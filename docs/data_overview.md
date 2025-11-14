@@ -18,3 +18,5 @@
 - Used for cross-domain reproducibility
 
 All raw files should be placed into:
+data/spider/
+data/bird/
