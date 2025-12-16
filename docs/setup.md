@@ -17,14 +17,13 @@ bash
 Copy code
 pip install -r requirements.txt
 3. API Keys
-This project uses OpenAI and Hugging Face models.
+This project uses OpenAI model
 
 Create a .env file (never commit it):
 
 ini
 Copy code
 OPENAI_API_KEY="your-key-here"
-HF_TOKEN="your-huggingface-token"
 Load automatically in scripts using:
 
 python
