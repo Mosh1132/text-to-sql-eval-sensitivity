@@ -1,224 +1,244 @@
-# COMP4900 — Text-to-SQL Reproducibility Benchmark  
-### A Reproduction & Extension of *Text-to-SQL Empowered by Large Language Models: A Benchmark Evaluation* (PVLDB 2024)
+COMP4900 — Text-to-SQL Reproducibility Study
+Reproducing and Analyzing Evaluation Sensitivity in LLM-based Text-to-SQL
 
-**Authors:**  
-- Demilade Lawal  
-- Mosope Oluwashina  
-- Nnamdi Obasi  
-Carleton University — School of Computer Science  
+Authors:
+
+Demilade Lawal
+
+Mosope Oluwashina
+
+Nnamdi Obasi
+
+Carleton University
 Fall 2025
 
----
+- Project Overview
 
-##  Project Overview
+This project investigates the reproducibility of Text-to-SQL benchmarks using large language models (LLMs), with a particular focus on evaluation methodology and metric sensitivity.
 
-This project reproduces and extends the 2024 PVLDB benchmark study **“Text-to-SQL Empowered by Large Language Models.”**  
-The original paper evaluates LLMs on Text-to-SQL tasks, analyzes prompt engineering strategies, introduces **DAIL-SQL**, and demonstrates state-of-the-art performance on the Spider dataset.
+Rather than attempting to exactly match reported state-of-the-art scores, our goal is to:
 
-Our project has two goals:
+Reproduce core experimental behaviors reported in recent Text-to-SQL literature
 
-### **1. Reproduce the benchmark experiments**
-- Evaluate LLMs (GPT-4, GPT-3.5, Llama, Mistral, etc.) on **Spider**.
-- Reconstruct prompt templates (BS_P, TR_P, OD_P, CR_P).
-- Implement **DAIL-SQL** selection & organization strategies.
-- Compare execution accuracy (EX) and exact-set-match (EM).
-- Verify reproducibility under controlled settings.
+Examine how evaluation choices (e.g., exact match vs. relaxed metrics) affect conclusions
 
-### **2. Extend the study with new experiments**
-- Evaluate on **BIRD**, a large-scale cross-domain Text-to-SQL dataset.
-- Add sensitivity testing: instruction variations, schema ordering, delimiter changes.
-- Compare open-source APIs vs OpenAI APIs for **cost, latency, and stability**.
-- Investigate how supervised fine-tuning impacts **in-context learning**.
+Compare model behavior across Spider and BIRD, two widely used Text-to-SQL benchmarks
 
----
+This project is inspired by:
 
-##  Background
+Chang et al. (2024). Text-to-SQL Empowered by Large Language Models: A Benchmark Evaluation. PVLDB
 
-LLMs have rapidly advanced the ability to translate natural language questions into SQL queries, enabling more natural database interaction without manual query writing.  
-However, **reproducibility** remains a major challenge due to:
+but emphasizes transparent, reproducible experimentation over leaderboard performance.
 
-- Variations in prompt formatting  
-- Accessibility of different model versions  
-- Differences in temperature, context window, and evaluation scripts  
-- Lack of standardized few-shot selection methods  
 
-Our project aims to address these by reproducing methodology and documenting all experimental conditions meticulously.
+- Project Goals
+  
+1. Reproducibility Analysis
 
----
+Reproduce Text-to-SQL inference pipelines using documented prompts
 
-##  Datasets
+Fix decoding parameters (temperature, max tokens, schema formatting)
 
-### **Spider (Primary Dataset)**
-- 8,659 train + 1,034 dev examples  
-- Cross-domain (train/test DBs differ)  
-- Gold SQL labels publicly available  
-- Evaluated using official *test-suite-sql-eval* scripts
+Ensure deterministic sampling where possible
 
-### **Spider-Realistic (Secondary Dataset)**
-- 508 examples  
-- Same gold SQL, but revised natural language phrasing  
-- Tests robustness and generalization
+Log all prompts, outputs, and evaluation scripts
 
-### **BIRD (Extension Dataset)**
-- Larger and more difficult than Spider  
-- Includes enterprise-scale schemas and real-world SQL complexity  
-- Used in our project to evaluate cross-dataset reproducibility  
 
-**Details available in `docs/data_overview.md`.**
+2. Evaluation Sensitivity Study
 
----
+Evaluate how Exact Match (EM) behaves across datasets
 
-##  Models Evaluated
+Compare EM with relaxed metrics:
 
-### **Closed Models (API-based)**
-- GPT-4  
-- GPT-3.5-Turbo  
-- text-davinci-003  
+Token-level Jaccard similarity
 
-### **Open-Source Models**
-- Llama-2 and Llama-3 (various sizes)  
-- CodeLLaMA-34B  
-- Mistral-7B / Mixtral-8x7B  
-- Vicuna-13B / 33B
+SQL validity rate (syntactic correctness)
 
-All models are evaluated in **zero-shot** and **few-shot** setups.
+Analyze failure modes through qualitative error inspection
 
----
 
-##  Methodology Summary
+3. Cross-Dataset Comparison
 
-The project reproduces:
+Evaluate performance differences between:
 
-### **1. Zero-shot Prompt Formats**
-- BS_P — Basic Prompt  
-- TR_P — Text Representation  
-- OD_P — OpenAI Demo Prompt (with "no explanation" rule)  
-- CR_P — SQL DDL Code Representation  
+Spider (canonical academic benchmark)
 
-### **2. Few-shot (DAIL-SQL)**
-- **DAIL_S:** Combined masked-question + SQL-skeleton similarity for example selection  
-- **DAIL_O:** Compact Q–SQL pair organization (schema removed)  
+BIRD (realistic, enterprise-scale schemas)
 
-### **3. Evaluation Metrics**
-- **Execution Accuracy (EX)**  
-- **Exact-Set-Match (EM)**  
-- **Token usage & latency**  
+- Datasets
+Spider (Primary Benchmark)
 
-Evaluation uses the *official* Spider Python scripts for reproducibility.
+Cross-domain Text-to-SQL dataset
 
-Full details found in:  
- `docs/paper_summary.md`  
- `docs/experiment_plan.md` (coming next)
+Canonical gold SQL queries
 
----
+Standard evaluation via exact match and execution-based metrics
 
-##  Repository Structure
+Used to establish a reproducible baseline
 
-```
+
+
+BIRD (Extension Dataset)
+
+Larger, more realistic schemas
+
+Greater SQL structural variability
+
+Gold queries often non-canonical
+
+Used to test robustness and metric brittleness
+
+Note: For BIRD, we evaluate a random devset sample to ensure feasibility and reproducibility
+
+
+- Models Used
+
+This project evaluates API-based LLMs, primarily:
+
+GPT-4
+
+GPT-3.5-Turbo
+
+Models are evaluated in:
+
+Zero-shot settings
+
+Few-shot settings (small, manually controlled examples)
+
+Open-source model references are discussed conceptually in the paper but not fully benchmarked due to compute constraints
+
+
+
+- Methodology
+Prompting
+
+We experiment with structured, schema-grounded prompts:
+
+Explicit database schema inclusion
+
+Clear output constraints (“output SQL only”)
+
+Controlled formatting and delimiters
+
+Inference
+
+Fixed temperature and decoding parameters
+
+One-query-per-example inference
+
+All outputs logged to disk for inspection
+
+Evaluation Metrics
+
+Exact Match  — strict string comparison
+
+Token Jaccard Similarity — overlap between predicted and gold SQL tokens
+
+SQL Validity Rate — whether output is syntactically SQL-like
+
+All evaluation logic is implemented directly in the notebooks for transparency.
+
+
+
+- Key Findings 
+
+On Spider, the model achieves non-trivial exact-match accuracy under controlled prompts
+
+On BIRD, exact-match accuracy is 0.0, despite:
+
+~83% of outputs being syntactically valid SQL
+
+Moderate token-level similarity with gold queries
+
+This demonstrates that exact match severely underestimates model capability on realistic datasets.
+
+These findings support our central claim:
+
+Reported performance is highly sensitive to evaluation methodology.
+
+
+
+- Repository Structure
 text-to-sql-reproducibility/
+│
+├── notebooks/
+│   ├── prompt_experiments.ipynb      # Spider experiments
+│   ├── bird_evaluation.ipynb         # BIRD evaluation & error analysis
+│   └── data_overview.ipynb
 │
 ├── docs/
 │   ├── paper_summary.md
 │   ├── paper_summary_Text_to_SQL.pdf
-│   ├── experiment_plan.md
-│   ├── data_overview.md
 │   └── meeting_notes.md
 │
-├── scripts/
-│   ├── run_inference.py
-│   └── evaluation_utils.py
-│
-├── notebooks/
-│   ├── spider_zero_shot.ipynb
-│   ├── spider_few_shot.ipynb
-│   └── bird_evaluation.ipynb
-│
 ├── data/
-│   ├── spider/
-│   └── bird/
+│   ├── spider/        # (ignored by git)
+│   └── bird/          # (ignored by git)
 │
-├── results/
-│   ├── spider/
-│   ├── bird/
-│   └── plots/
-│
-├── requirements.txt
 ├── .gitignore
+├── requirements.txt
 └── README.md
-```
 
----
 
-##  Installation & Environment Setup
+Note: Dataset files and generated outputs are intentionally ignored via .gitignore to comply with licensing and size constraints.
 
-Create and activate a virtual environment:
-
-```bash
+- Environment Setup
 python3 -m venv venv
-source venv/bin/activate   # (Mac/Linux)
-venv\Scripts\activate      # (Windows)
-```
-
-Install dependencies:
-
-```bash
+source venv/bin/activate
 pip install -r requirements.txt
-```
 
-Set your API keys (never commit them):
 
-```
+Set API keys locally (never commit):
+
 export OPENAI_API_KEY="..."
-export HF_TOKEN="..."
-```
 
-Or create a local `.env` file.
 
----
+- Running Experiments
 
-##  Running Experiments
+All experiments are executed via Jupyter notebooks:
 
-### Zero-shot Spider evaluation:
-```bash
-python scripts/run_inference.py --model gpt-4 --dataset spider --prompt OD_P
-```
+Spider experiments:
+notebooks/prompt_experiments.ipynb
 
-### Few-shot evaluation:
-```bash
-python scripts/run_inference.py --model llama-3-70b --dataset spider --few-shot 5
-```
+BIRD evaluation & error analysis:
+notebooks/bird_evaluation.ipynb
 
-### Evaluate results with official script:
-```bash
-python evaluation/test_suite_sql_eval.py --pred predicted.sql --gold dev_gold.sql
-```
+Each notebook:
 
----
+Loads datasets
 
-##  Expected Deliverables
+Builds prompts
 
-### By December 10, 2025:
--  Full reproduction of the 2024 benchmark  
--  New experiments on BIRD  
--  Comprehensive written report  
--  Slide deck and demo  
--  Public GitHub repository with code and logs  
--  All prompts, scripts, and results documented for reproducibility  
+Runs inference
 
----
+Computes metrics
 
-##  Acknowledgements
+Saves intermediate CSVs (ignored by git)
 
-This project builds upon:  
-**Chang et al. (2024). Text-to-SQL Empowered by Large Language Models: A Benchmark Evaluation. PVLDB.**
+- Reproducibility Notes
 
-We follow the Spider evaluation protocol by **Yu et al. (EMNLP)**.
+All randomness is seeded where applicable
 
----
+Sampling decisions are documented in notebooks
 
-##  Contact
+Evaluation code is included inline for inspection
 
-For questions, collaboration, or reproducibility help:  
-**Demilade Lawal** — demiladelawal@cmail.carleton.ca  
-**Mosope Oluwashina** — mosholuwashina@cmail.carleton.ca  
-**Nnamdi Obasi** — nnamdiobasi@cmail.carleton.ca
+Ignored files can be regenerated by re-running notebooks
+
+- Acknowledgements
+
+This project builds upon:
+
+Chang et al. (2024), PVLDB
+
+Yu et al. (Spider benchmark, EMNLP)
+
+All datasets and evaluation protocols are used for academic purposes only.
+
+- Contact
+
+Demilade Lawal — demiladelawal@cmail.carleton.ca
+
+Mosope Oluwashina — mosholuwashina@cmail.carleton.ca
+
+Nnamdi Obasi — nnamdiobasi@cmail.carleton.ca
