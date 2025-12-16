@@ -32,3 +32,11 @@ results/**/*.txt
 
 # Model outputs
 *.jsonl
+
+
+# Generated outputs
+notebooks/outputs/
+outputs/
+
+
+
