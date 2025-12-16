@@ -211,56 +211,84 @@ def build_zero_shot_prompt(
     return "\n".join(pieces)
 
 
-def build_few_shot_prompt(
-    question: str,
-    schema_text: Optional[str],
-    examples: List[Dict[str, str]],
-    dialect: str = "SQLite",
-) -> str:
+def build_few_shot_prompt(question, schema, k=3):
     """
-    Few-shot prompt with example NL → SQL pairs.
+    Build a few-shot Text-to-SQL prompt.
 
-    Parameters
-    ----------
-    question : str
-        New question to answer.
-    schema_text : str or None
-        Serialized schema.
-    examples : List[Dict[str, str]]
-        Each dict should have keys: 'question', 'sql'.
-    dialect : str
-        Dialect name to mention.
+    - question: natural language question for the *target* example
+    - schema: Schema object (or anything that has a useful __str__)
+    - k: how many few-shot examples to include
 
-    Returns
-    -------
-    str
-        Prompt including k demonstrations and the new question.
+    This version:
+      * shows K previous Q / SQL pairs
+      * includes the *current* database schema once
+      * then appends the target question and an "SQL:" stub
     """
-    header = BASE_INSTRUCTIONS.format(dialect=dialect)
 
-    lines: List[str] = [header]
+    # Convert schema to text – this works whether it's a custom Schema class
+    # or just a dict / dataclass, because str(...) will call its __repr__.
+    schema_str = str(schema)
 
-    if schema_text:
-        lines.append("Database schema:\n")
-        lines.append(schema_text)
+    # A small bank of general Spider-style examples.
+    # These don't need to share the same schema; they just show the pattern.
+    FEW_SHOT_EXAMPLES = [
+        {
+            "question": "How many heads of the departments are older than 56?",
+            "sql": "SELECT count(*) FROM head WHERE age > 56;"
+        },
+        {
+            "question": "List the names of departments and their budget in billions.",
+            "sql": "SELECT name, budget_in_billions FROM department;"
+        },
+        {
+            "question": "What is the average number of employees per department?",
+            "sql": (
+                "SELECT avg(num_employees) "
+                "FROM department;"
+            )
+        },
+        {
+            "question": "Show the names of heads and the departments they manage.",
+            "sql": (
+                "SELECT head.name, department.name "
+                "FROM head JOIN department ON head.dept_id = department.dept_id;"
+            )
+        },
+    ]
+
+    # Take the first k examples (or fewer if k is larger than the list)
+    few_shot = FEW_SHOT_EXAMPLES[:k]
+
+    lines = []
+
+    # High-level instruction
+    lines.append(
+        "You are an expert Text-to-SQL model. "
+        "Given a question and a database schema, write a single SQL query that "
+        "correctly answers the question."
+    )
+    lines.append("")
+
+    # Include schema once
+    lines.append("Database schema:")
+    lines.append(schema_str)
+    lines.append("")
+
+    # Include few-shot examples
+    lines.append(f"Here are {len(few_shot)} examples:")
+    lines.append("")
+    for ex in few_shot:
+        lines.append(f"Q: {ex['question']}")
+        lines.append(f"SQL: {ex['sql']}")
         lines.append("")
 
-    lines.append("Here are some examples of questions and their correct SQL:\n")
-
-    for i, ex in enumerate(examples, start=1):
-        q = ex["question"].strip()
-        sql = ex["sql"].strip()
-        lines.append(f"Example {i}:")
-        lines.append(f"Question: {q}")
-        lines.append(f"SQL: {sql}")
-        lines.append("")
-
-    lines.append("Now answer the following question.\n")
-    lines.append("Question:")
-    lines.append(question.strip())
+    # Target question
+    lines.append("Now answer the final question using the same style:")
+    lines.append(f"Q: {question}")
     lines.append("SQL:")
 
     return "\n".join(lines)
+
 
 
 def build_schema_only_prompt(
